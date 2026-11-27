@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Técnicas de aprendizaje</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>
+  /* Técnicas de aprendizaje: estilos */
+
+  :root {
+    color-scheme: dark;
+    --bg: #0b1016;
+    --pn: #0f1620;
+    --tx: #e7e3d9;
+    --mu: #8d97a3;
+    --ln: #243140;
+    --ac: #e9c982;
+    --serif: 'Newsreader',Georgia,serif;
+    --sans: 'Hanken Grotesk',system-ui,sans-serif;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top,0px);
+    padding-bottom: env(safe-area-inset-bottom,0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  html,body {
+    height: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--tx);
+    font: 14px/1.45 var(--sans);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--ln);
+    background: var(--pn);
+  }
+
+  h1 {
+    font: 500 21px/1 var(--serif);
+    letter-spacing: .01em;
+    margin-right: auto;
+  }
+
+  h2 {
+    font: 500 16px/1.2 var(--serif);
+    margin-bottom: 8px;
+  }
+
+  button,select,textarea,input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,select {
+    background: #18222e;
+    border: 1px solid var(--ln);
+    border-radius: 6px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+
+  button: hover,select:hover {
+    border-color: #44596f;
+  }
+
+  button[aria-pressed=true],button.on {
+    background: #26364a;
+    border-color: #5b7592;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ac);
+    outline-offset: 2px;
+  }
+
+  .seg {
+    display: flex;
+  }
+
+  .seg button:first-child {
+    border-radius: 6px 0 0 6px;
+  }
+
+  .seg button:last-child {
+    border-radius: 0 6px 6px 0;
+    border-left: 0;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: 0;
+  }
+
+  #stage {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%,#16222e,#0a0e13 72%);
+    transition: background .8s;
+  }
+
+  #stage.tens {
+    background: radial-gradient(circle at 50% 45%,#27181a,#0b0c10 72%);
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  #filters {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+    background: rgba(15,22,32,.82);
+    border: 1px solid var(--ln);
+    border-radius: 10px;
+    padding: 8px 10px;
+    backdrop-filter: blur(6px);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  .chip i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .chip[aria-pressed=false] {
+    opacity: .45;
+  }
+
+  #filters label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--mu);
+    font-size: 13px;
+  }
+
+  input[type=range] {
+    accent-color: var(--ac);
+    width: 90px;
+  }
+
+  #tip,#menu {
+    position: absolute;
+    display: none;
+    z-index: 5;
+  }
+
+  #tip {
+    pointer-events: none;
+    background: #0d131aee;
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+    padding: 7px 10px;
+    max-width: 230px;
+    font: italic 400 15px/1.3 var(--serif);
+  }
+
+  #tip small {
+    display: block;
+    font: 12px var(--sans);
+    color: var(--mu);
+    margin-top: 3px;
+  }
+
+  #menu {
+    background: #0f1620f2;
+    border: 1px solid #44596f;
+    border-radius: 10px;
+    padding: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+    max-width: 260px;
+  }
+
+  #menu p {
+    width: 100%;
+    font: italic 14px/1.3 var(--serif);
+    color: var(--mu);
+  }
+
+  #empty {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    text-align: center;
+    color: var(--mu);
+    font: italic 18px/1.4 var(--serif);
+    padding: 30px;
+    pointer-events: none;
+  }
+
+  aside {
+    overflow: auto;
+    padding: 16px;
+    border-left: 1px solid var(--ln);
+    background: var(--pn);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .thought {
+    font: italic 400 19px/1.3 var(--serif);
+    margin: 6px 0 10px;
+  }
+
+  .meter {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 6px;
+    align-items: center;
+    color: var(--mu);
+    font-size: 13px;
+    margin: 3px 0;
+  }
+
+  .meter b {
+    display: block;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ac);
+  }
+
+  .meter span:last-child {
+    background: #1b2633;
+    border-radius: 3px;
+  }
+
+  .rel {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+
+  a.btn {
+    background: #18222e;
+    border: 1px solid var(--ln);
+    border-radius: 6px;
+    padding: 6px 10px;
+    color: var(--tx);
+    text-decoration: none;
+  }
+
+  a.btn:hover {
+    border-color: #44596f;
+  }
+
+  .opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-top: 6px;
+  }
+
+  .row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+
+  textarea {
+    width: 100%;
+    background: #0b1118;
+    border: 1px solid var(--ln);
+    border-radius: 8px;
+    padding: 8px;
+    resize: none;
+    font: italic 16px/1.3 var(--serif);
+  }
+
+  .muted {
+    color: var(--mu);
+    font-size: 13px;
+  }
+
+  dialog {
+    background: var(--pn);
+    color: var(--tx);
+    border: 1px solid #44596f;
+    border-radius: 12px;
+    padding: 20px 22px;
+    max-width: 480px;
+  }
+
+  dialog: :backdrop {
+    background: #000a;
+  }
+
+  dialog li {
+    margin: 6px 0 6px 18px;
+  }
+
+  @media(max-width:820px) {
+    main {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr 46%;
+    }
+    aside {
+      border-left: 0;
+      border-top: 1px solid var(--ln);
+    }
+    h1 {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Técnicas de aprendizaje</h1>
+  <select id="scSel" aria-label="Escenario"></select>
+  <button id="help">Cómo interactuar</button>
+  <a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLScLmbsfSqyqN1A27BV7UK_5uMHovXZxr5Aj0NsHki0E7YDQDg/viewform?usp=dialog" target="_blank" rel="noopener">Contestar el cuestionario</a>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv" aria-label="Lienzo de pensamientos"></canvas>
+    <div id="empty">La escena está vacía.<br>Escribe una técnica o carga un escenario.</div>
+    <div id="tip"></div>
+    <div id="menu"></div>
+    <div id="filters"></div>
+  </div>
+  <aside>
+    <section><h2>Encuentra tu técnica</h2><div id="fq"></div></section>
+    <section><h2>Técnica seleccionada</h2><div id="det"></div></section>
+    <section>
+      <h2>Nueva técnica</h2>
+      <textarea id="txt" rows="2" maxlength="80" placeholder="Escribe una técnica de estudio…"></textarea>
+      <div class="row" id="catPick" role="group" aria-label="Naturaleza del pensamiento"></div>
+      <div class="row"><button id="launch">Lanzar al espacio</button></div>
+    </section>
+    <section><h2>Escenarios</h2><div class="row" id="scBtns" style="margin-top:0"></div></section>
+  </aside>
+</main>
+<dialog id="dlg">
+  <h2>Cómo interactuar</h2>
+  <ul>
+    <li>Pasa el cursor o haz clic sobre una técnica: el resto se atenúa y solo queda lo que está conectado.</li>
+    <li>Arrastra una técnica sobre otra y elige: asociarlas o fusionarlas en una técnica combinada.</li>
+    <li>Arrastra el fondo para desplazarte; usa la rueda para acercar o alejar.</li>
+    <li>Lo que no recibe atención se apaga. Haz clic en una técnica y pulsa «Atender» para reforzarla.</li>
+    <li>Las técnicas de una misma preferencia se atraen; las de «Para todos» se enlazan con todas.</li>
+  </ul>
+  <div class="row"><button id="dlgX">Entendido</button></div>
+</dialog>
+<script>
+  // Técnicas de aprendizaje: lógica de la página
+
+  // ===== Datos: categorías, afinidades y escenarios =====
+  const $ = s => document.querySelector(s);
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const CATS = { vis: { n: 'Visual', c: '#f2c46d', ch: .5 }, aud: { n: 'Auditiva', c: '#6dd3b6', ch: .5 }, kin: { n: 'Kinestésica', c: '#ec7a92', ch: .5 }, todos: { n: 'Para todos', c: '#8db7e0', ch: .5 } };
+  const KEYS = Object.keys(CATS);
+  const AFF = { vis: { todos: .8 }, aud: { todos: .8 }, kin: { todos: .8 }, todos: { vis: .8, aud: .8, kin: .8 } };
+  const CON = {};
+  const aff = (a, b) => a === b ? .3 : Math.max(AFF[a]?.[b] || 0, AFF[b]?.[a] || 0);
+  const con = (a, b) => Math.max(CON[a]?.[b] || 0, CON[b]?.[a] || 0);
+  const SC = {
+      todas: { n: 'Todas las técnicas', t: [['vis', 'Mapas mentales'], ['vis', 'Cuadros comparativos'], ['vis', 'Tarjetas y resúmenes visuales'], ['vis', 'Código de colores'], ['vis', 'Flashcards visuales'], ['vis', 'Entorno de estudio limpio'], ['aud', 'Estudiar en pareja'], ['aud', 'Grabar resúmenes propios'], ['aud', 'Participar en debates'], ['aud', 'Técnica Feynman en voz alta'], ['aud', 'Música instrumental o ruido blanco'], ['kin', 'Resolver problemas'], ['kin', 'Realizar experimentos'], ['kin', 'Construir modelos'], ['kin', 'Pomodoro con pausas activas'], ['kin', 'Pizarras y papelógrafos'], ['kin', 'Simulación y casos prácticos'], ['todos', 'Recuperación activa'], ['todos', 'Repetición espaciada']] },
+      combinada: { n: 'Técnica combinada', t: [['todos', 'Leer la información'], ['vis', 'Resumirla con un esquema'], ['aud', 'Explicarla en voz alta'], ['kin', 'Practicar con preguntas'], ['todos', 'Recuperación activa'], ['todos', 'Repetición espaciada']] }
+  };
+  const cv = $('#cv'), ctx = cv.getContext('2d'), stage = $('#stage');
+  // ===== Estado de la escena =====
+  let W = 0, H = 0, dpr = 1;
+  let nodes = [], links = new Map(), tens = [], fx = [], lc = {}, vib = {}, uid = 1, T = 0;
+  let cam = { x: 0, y: 0, k: 1 }, sel = null, hov = null, drag = null, pan = null, mode = 'flow', minI = 0, onlyLinked = false, mouse = { x: 0, y: 0 };
+  const on = new Set(KEYS);
+  const al = (h, a) => h + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0');
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const sh = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+  const key = (a, b) => a.id < b.id ? a.id + '|' + b.id : b.id + '|' + a.id;
+  // ===== Creación de pensamientos y enlaces =====
+  function add(cat, text, x, y, e = .7, vx = 0, vy = 0) {
+      const n = { id: uid++, cat, text, x, y, vx, vy, e, r: 10, a: 0, dead: false, born: performance.now(), ph: Math.random() * 6.28,
+          ch: Math.min(1, Math.max(0, CATS[cat].ch + (Math.random() - .5) * .2)) };
+      nodes.push(n);
+      return n;
+  }
+  function link(a, b, s, man) {
+      const k = key(a, b), l = links.get(k);
+      if (l) {
+          l.s = Math.min(1, Math.max(l.s, s));
+          l.man = l.man || man;
+      }
+      else
+          links.set(k, { a, b, s: Math.min(1, s), man: !!man });
+  }
+  function ring(x, y, c) { fx.push({ x, y, r: 10, life: 1, c }); }
+  // ===== Física: atracción, vínculos y decaimiento =====
+  function step() {
+      T += 1 / 60;
+      const tm = mode === 'tens', n0 = RM ? .3 : 1;
+      tens = [];
+      vib = {};
+      lc = {};
+      links.forEach(l => { if (l.s > .15) {
+          lc[l.a.id] = (lc[l.a.id] || 0) + 1;
+          lc[l.b.id] = (lc[l.b.id] || 0) + 1;
+      } });
+      for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          if (a.dead)
+              continue;
+          for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              if (b.dead)
+                  continue;
+              const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01, ux = dx / d, uy = dy / d, md = (a.r + b.r) * 1.4 + 10;
+              let f = 0;
+              if (d < md)
+                  f -= (md - d) * .02;
+              const af = aff(a.cat, b.cat), cf = con(a.cat, b.cat);
+              if (af && d < 320 && d > md)
+                  f += af * .02 * (tm ? .7 : 1.2) * Math.min(1, Math.min(a.e, b.e) + .3);
+              if (af >= .5 && d < md * 2.2) {
+                  const l = links.get(key(a, b));
+                  link(a, b, (l ? l.s : 0) + .006);
+                  a.e = Math.min(1, a.e + .0004 * af);
+                  b.e = Math.min(1, b.e + .0004 * af);
+                  const m = (a.e + b.e) / 2;
+                  a.e += (m - a.e) * .004;
+                  b.e += (m - b.e) * .004;
+              }
+              if (cf && d < 240) {
+                  const k = cf * (tm ? 2.2 : .7), near = 1 - d / 240;
+                  f -= k * .08 * near;
+                  const osc = Math.sin(T * (tm ? 14 : 8) + a.ph) * k * .06 * n0;
+                  a.vx += -uy * osc;
+                  a.vy += ux * osc;
+                  b.vx += uy * osc;
+                  b.vy += -ux * osc;
+                  const s = cf * (tm ? .0012 : .0005);
+                  if (a.e > b.e) {
+                      a.e = Math.min(1, a.e + s);
+                      b.e -= s;
+                  }
+                  else {
+                      b.e = Math.min(1, b.e + s);
+                      a.e -= s;
+                  }
+                  tens.push({ a, b, k: cf * near });
+                  vib[a.id] = Math.max(vib[a.id] || 0, cf * near);
+                  vib[b.id] = Math.max(vib[b.id] || 0, cf * near);
+              }
+              a.vx += ux * f;
+              a.vy += uy * f;
+              b.vx -= ux * f;
+              b.vy -= uy * f;
+          }
+      }
+      for (const n of nodes) {
+          n.a += ((n.dead ? 0 : 1) - n.a) * .06;
+          const held = drag && drag.n === n && drag.moved;
+          if (!held) {
+              n.vx += -n.x * .0004 + (Math.random() - .5) * (tm ? .06 : .02) * n0;
+              n.vy += -n.y * .0004 + (Math.random() - .5) * (tm ? .06 : .02) * n0;
+              n.vx *= .94;
+              n.vy *= .94;
+              n.x += n.vx;
+              n.y += n.vy;
+          }
+          if (n === sel || n === hov || held)
+              n.e = Math.min(1, n.e + .003);
+          else
+              n.e -= .00022 * (1 - Math.min(.7, (lc[n.id] || 0) * .25)) * (tm ? 1.4 : 1);
+          n.e = Math.max(n.keep ? .2 : 0, n.e);
+          if (n.e < .05)
+              n.dead = true;
+          n.r += (9 + 24 * Math.pow(n.e, .8) - n.r) * .08;
+      }
+      links.forEach((l, k) => {
+          l.s -= l.man ? .0004 : .0015;
+          if (l.s <= 0 || l.a.dead || l.b.dead)
+              links.delete(k);
+      });
+      const before = nodes.length;
+      nodes = nodes.filter(n => !(n.dead && n.a < .02));
+      if (nodes.length !== before && sel && !nodes.includes(sel)) {
+          sel = null;
+          renderDet();
+      }
+      fx.forEach(f => { f.r += 2.4; f.life -= .02; });
+      fx = fx.filter(f => f.life > 0);
+      $('#empty').style.display = nodes.length ? 'none' : 'grid';
+  }
+  // ===== Dibujo en el lienzo =====
+  function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
+      ctx.scale(cam.k, cam.k);
+      const tm = mode === 'tens', foc = sel || hov, cn = new Set();
+      if (foc) {
+          cn.add(foc.id);
+          links.forEach(l => { if (l.s > .15) {
+              if (l.a === foc)
+                  cn.add(l.b.id);
+              if (l.b === foc)
+                  cn.add(l.a.id);
+          } });
+          tens.forEach(t => { if (t.a === foc)
+              cn.add(t.b.id); if (t.b === foc)
+              cn.add(t.a.id); });
+      }
+      const op = n => (foc && !cn.has(n.id) ? .12 : 1) * n.a;
+      const vis = n => on.has(n.cat) && n.e >= minI && (!onlyLinked || (lc[n.id] || 0) > 0 || n === foc);
+      for (const n of nodes) {
+          if (!vis(n))
+              continue;
+          const c = CATS[n.cat].c, o = op(n);
+          for (let k = 1; k <= 3; k++) {
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, n.r * (1.6 + k * .95) + Math.sin(T * .6 + n.ph + k) * 3, 0, 6.283);
+              ctx.strokeStyle = al(c, .1 * o * (.4 + n.e) * (4 - k) / 3);
+              ctx.lineWidth = 1;
+              ctx.stroke();
+          }
+      }
+      links.forEach(l => {
+          const a = l.a, b = l.b;
+          if (!vis(a) || !vis(b))
+              return;
+          const o = Math.min(op(a), op(b)) * (tm ? .45 : 1), g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
+          g.addColorStop(0, al(CATS[a.cat].c, (.15 + .5 * l.s) * o));
+          g.addColorStop(1, al(CATS[b.cat].c, (.15 + .5 * l.s) * o));
+          const mx = (a.x + b.x) / 2 - (b.y - a.y) * .12, my = (a.y + b.y) / 2 + (b.x - a.x) * .12;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(mx, my, b.x, b.y);
+          ctx.strokeStyle = g;
+          ctx.lineWidth = .8 + l.s * 2.4;
+          ctx.stroke();
+          if (!RM) {
+              const t = (T * .35 + a.id * .37) % 1, u = 1 - t;
+              ctx.beginPath();
+              ctx.arc(u * u * a.x + 2 * u * t * mx + t * t * b.x, u * u * a.y + 2 * u * t * my + t * t * b.y, 2, 0, 6.283);
+              ctx.fillStyle = al('#fff4d6', .7 * o);
+              ctx.fill();
+          }
+      });
+      tens.forEach(t => {
+          const { a, b } = t;
+          if (!vis(a) || !vis(b))
+              return;
+          const o = Math.min(op(a), op(b)), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          for (let i = 1; i < 8; i++) {
+              const u = i / 8, j = Math.sin(T * (tm ? 38 : 22) + i * 2.1 + a.id) * (3 + t.k * (tm ? 12 : 6)) * (RM ? .3 : 1);
+              ctx.lineTo(a.x + dx * u + nx * j, a.y + dy * u + ny * j);
+          }
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = al('#ec7b5a', (.15 + .6 * t.k) * (tm ? 1.5 : 1) * o);
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+      });
+      for (const n of nodes) {
+          if (!vis(n))
+              continue;
+          const c = CATS[n.cat].c, o = op(n), v = vib[n.id] || 0;
+          let x = n.x, y = n.y;
+          if (v && !RM) {
+              x += Math.sin(T * 45 + n.ph) * v * 2.5;
+              y += Math.cos(T * 41 + n.ph) * v * 2.5;
+          }
+          const g = ctx.createRadialGradient(x, y, 0, x, y, n.r * 2.7);
+          g.addColorStop(0, al(c, .55 * o * (.4 + n.e)));
+          g.addColorStop(1, al(c, 0));
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(x, y, n.r * 2.7, 0, 6.283);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, n.r * .62, 0, 6.283);
+          ctx.fillStyle = al(c, .92 * o);
+          ctx.fill();
+          if (n === sel) {
+              ctx.beginPath();
+              ctx.arc(x, y, n.r * 1.1 + 4, 0, 6.283);
+              ctx.strokeStyle = '#ffffffb3';
+              ctx.lineWidth = 1.2;
+              ctx.setLineDash([3, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
+          }
+          if (drag && drag.tgt === n) {
+              ctx.beginPath();
+              ctx.arc(x, y, n.r * 1.1 + 7, 0, 6.283);
+              ctx.strokeStyle = '#e9c982';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+          }
+          if (cam.k > .55 || n === foc) {
+              ctx.font = 'italic 400 13px Newsreader,Georgia,serif';
+              ctx.textAlign = 'center';
+              ctx.fillStyle = al('#e7e3d9', o * (foc ? 1 : .3 + .6 * n.e));
+              ctx.fillText(sh(n.text, 28), x, y + n.r * 1.25 + 12);
+          }
+      }
+      for (const f of fx) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, 6.283);
+          ctx.strokeStyle = al(f.c, f.life * .6);
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+      }
+      ctx.restore();
+  }
+  // ===== Bucle de animación y tamaño del lienzo =====
+  let last = 0, acc = 0;
+  function loop(t) {
+      acc += Math.min(.05, (t - last) / 1000);
+      last = t;
+      while (acc >= 1 / 60) {
+          step();
+          acc -= 1 / 60;
+      }
+      draw();
+      requestAnimationFrame(loop);
+  }
+  function resize() {
+      dpr = window.devicePixelRatio || 1;
+      const r = stage.getBoundingClientRect();
+      W = r.width;
+      H = r.height;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+  }
+  new ResizeObserver(resize).observe(stage);
+  const toW = (px, py) => [(px - W / 2 - cam.x) / cam.k, (py - H / 2 - cam.y) / cam.k];
+  const vis2 = n => on.has(n.cat) && n.e >= minI && !n.dead && (!onlyLinked || (lc[n.id] || 0) > 0 || n === sel);
+  function pick(wx, wy, skip) {
+      let best = null, bd = 1e9;
+      for (const n of nodes) {
+          if (n === skip || !vis2(n))
+              continue;
+          const d = Math.hypot(n.x - wx, n.y - wy);
+          if (d < n.r * 1.2 + 6 && d < bd) {
+              best = n;
+              bd = d;
+          }
+      }
+      return best;
+  }
+  const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // ===== Interacción: arrastrar, hacer clic, zoom =====
+  cv.addEventListener('pointerdown', e => {
+      closeMenu();
+      cv.setPointerCapture(e.pointerId);
+      const [px, py] = rel(e), [wx, wy] = toW(px, py), n = pick(wx, wy);
+      if (n)
+          drag = { n, sx: px, sy: py, moved: false, tgt: null, dx: n.x - wx, dy: n.y - wy };
+      else {
+          pan = { sx: px, sy: py, cx: cam.x, cy: cam.y, moved: false };
+          cv.style.cursor = 'grabbing';
+      }
+  });
+  cv.addEventListener('pointermove', e => {
+      const [px, py] = rel(e), [wx, wy] = toW(px, py);
+      mouse = { x: px, y: py };
+      if (drag) {
+          if (Math.hypot(px - drag.sx, py - drag.sy) > 4)
+              drag.moved = true;
+          if (drag.moved) {
+              drag.n.x = wx + drag.dx;
+              drag.n.y = wy + drag.dy;
+              drag.n.vx = drag.n.vy = 0;
+              const t = pick(drag.n.x, drag.n.y, drag.n);
+              drag.tgt = t && Math.hypot(t.x - drag.n.x, t.y - drag.n.y) < (t.r + drag.n.r) * 1.5 + 14 ? t : null;
+          }
+          hov = null;
+          showTip();
+      }
+      else if (pan) {
+          if (Math.hypot(px - pan.sx, py - pan.sy) > 4)
+              pan.moved = true;
+          cam.x = pan.cx + px - pan.sx;
+          cam.y = pan.cy + py - pan.sy;
+      }
+      else {
+          hov = pick(wx, wy);
+          cv.style.cursor = hov ? 'pointer' : 'grab';
+          showTip();
+      }
+  });
+  cv.addEventListener('pointerup', e => {
+      if (drag) {
+          const { n, moved, tgt } = drag;
+          drag = null;
+          if (!moved) {
+              sel = sel === n ? null : n;
+              renderDet();
+          }
+          else if (tgt)
+              openMenu(n, tgt);
+      }
+      else if (pan) {
+          if (!pan.moved) {
+              sel = null;
+              renderDet();
+          }
+          pan = null;
+          cv.style.cursor = 'grab';
+      }
+  });
+  cv.addEventListener('pointerleave', () => { hov = null; showTip(); });
+  cv.addEventListener('wheel', e => {
+      e.preventDefault();
+      const [px, py] = rel(e), k2 = Math.max(.35, Math.min(2.6, cam.k * Math.exp(-e.deltaY * .0015)));
+      const wx = (px - W / 2 - cam.x) / cam.k, wy = (py - H / 2 - cam.y) / cam.k;
+      cam.k = k2;
+      cam.x = px - W / 2 - wx * k2;
+      cam.y = py - H / 2 - wy * k2;
+  }, { passive: false });
+  // ===== Información al pasar el cursor y menú de acciones =====
+  function showTip() {
+      const t = $('#tip');
+      if (!hov || drag) {
+          t.style.display = 'none';
+          return;
+      }
+      t.innerHTML = esc(hov.text) + '<small>' + CATS[hov.cat].n + ' · intensidad ' + Math.round(hov.e * 100) + '%</small>';
+      t.style.display = 'block';
+      t.style.left = Math.min(W - 240, mouse.x + 16) + 'px';
+      t.style.top = Math.max(8, mouse.y - 10) + 'px';
+  }
+  function openMenu(a, b) {
+      const m = $('#menu');
+      m.innerHTML = '<p>«' + esc(sh(a.text, 24)) + '» y «' + esc(sh(b.text, 24)) + '»</p><button data-a="assoc">Asociar</button><button data-a="fuse">Fusionar</button>';
+      m.style.display = 'flex';
+      const sx = (a.x + b.x) / 2 * cam.k + W / 2 + cam.x, sy = (a.y + b.y) / 2 * cam.k + H / 2 + cam.y;
+      m.style.left = Math.max(8, Math.min(W - 270, sx - 110)) + 'px';
+      m.style.top = Math.max(8, Math.min(H - 110, sy + 20)) + 'px';
+      m.onclick = e => {
+          const k = e.target.dataset.a;
+          if (!k)
+              return;
+          if (k === 'assoc')
+              assoc(a, b);
+          else if (k === 'clash')
+              clash(a, b);
+          else
+              fuse(a, b);
+          closeMenu();
+      };
+  }
+  function closeMenu() { $('#menu').style.display = 'none'; }
+  function assoc(a, b) {
+      link(a, b, 1, true);
+      a.e = Math.min(1, a.e + .15);
+      b.e = Math.min(1, b.e + .15);
+      ring(a.x, a.y, CATS[a.cat].c);
+      ring(b.x, b.y, CATS[b.cat].c);
+  }
+  function clash(a, b) {
+      const w = a.e < b.e ? a : b, s = w === a ? b : a, ws = w.text.split(' ');
+      const h = Math.ceil(ws.length / 2);
+      const t1 = ws.length > 1 ? ws.slice(0, h).join(' ') + '…' : w.text + ' (parte 1)', t2 = ws.length > 1 ? '…' + ws.slice(h).join(' ') : w.text + ' (parte 2)';
+      const ang = Math.atan2(w.y - s.y, w.x - s.x);
+      add(w.cat, t1, w.x, w.y, w.e * .7, Math.cos(ang + .9) * 5, Math.sin(ang + .9) * 5);
+      add(w.cat, t2, w.x, w.y, w.e * .7, Math.cos(ang - .9) * 5, Math.sin(ang - .9) * 5);
+      w.dead = true;
+      s.e = Math.max(.1, s.e - .1);
+      s.vx -= Math.cos(ang) * 4;
+      s.vy -= Math.sin(ang) * 4;
+      ring(w.x, w.y, '#ec7b5a');
+      ring(w.x, w.y, '#ec7b5a');
+      if (sel === w) {
+          sel = null;
+          renderDet();
+      }
+  }
+  function fuse(a, b) {
+      const big = a.e >= b.e ? a : b, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+      const n = add(big.cat, sh(a.text, 26) + ' + ' + sh(b.text, 26), x, y, Math.min(1, (a.e + b.e) * .75), (a.vx + b.vx) / 2, (a.vy + b.vy) / 2);
+      a.dead = b.dead = true;
+      ring(x, y, CATS[big.cat].c);
+      if (sel === a || sel === b) {
+          sel = n;
+          renderDet();
+      }
+  }
+  // ===== Panel de detalle de la técnica seleccionada =====
+  function age(n) {
+      const s = (performance.now() - n.born) / 1000;
+      if (s < 60)
+          return 'hace ' + Math.floor(s) + ' s';
+      if (s < 3600)
+          return 'hace ' + Math.floor(s / 60) + ' min';
+      if (s < 86400)
+          return 'hace ' + Math.floor(s / 3600) + ' h';
+      if (s < 3.15e7)
+          return 'hace ' + Math.floor(s / 86400) + ' días';
+      const y = Math.floor(s / 3.15e7);
+      return 'hace ' + y + (y === 1 ? ' año' : ' años');
+  }
+  function renderDet() {
+      const d = $('#det');
+      if (!sel) {
+          d.innerHTML = '<p class="muted">Elige una técnica para ver su intensidad y con qué se conecta.</p>';
+          return;
+      }
+      const c = CATS[sel.cat], rs = [];
+      links.forEach(l => { if (l.s > .15 && (l.a === sel || l.b === sel))
+          rs.push([l.a === sel ? l.b : l.a, 'se asocia con']); });
+      tens.forEach(t => { if (t.a === sel || t.b === sel)
+          rs.push([t.a === sel ? t.b : t.a, 'choca con']); });
+      d.innerHTML = '<span class="chip" style="padding-left:0"><i style="background:' + c.c + '"></i>' + c.n + '</span>'
+          + '<p class="thought">' + esc(sel.text) + '</p>'
+          + '<p class="muted" style="margin:0 0 10px">' + esc(TIP[sel.text] || DESC[sel.cat]) + '</p>'
+          + '<div class="meter"><span>Intensidad</span><span><b style="width:' + Math.round(sel.e * 100) + '%"></b></span></div>'
+          + '<div class="row"><button data-go="feed">Atender</button><button data-go="let">Dejar ir</button></div>'
+          + '<p class="muted" style="margin-top:12px">Conexiones (' + rs.length + ')</p>'
+          + rs.map(r => '<button class="rel" data-id="' + r[0].id + '">' + r[1] + ' «' + esc(sh(r[0].text, 34)) + '»</button>').join('');
+  }
+  $('#det').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b || !sel)
+          return;
+      if (b.dataset.go === 'feed') {
+          sel.e = Math.min(1, sel.e + .3);
+          ring(sel.x, sel.y, CATS[sel.cat].c);
+      }
+      else if (b.dataset.go === 'let')
+          sel.e = .045;
+      else if (b.dataset.id) {
+          const n = nodes.find(n => n.id == b.dataset.id);
+          if (n)
+              sel = n;
+      }
+      renderDet();
+  });
+  setInterval(() => { if (sel)
+      renderDet(); }, 500);
+  // ===== Escenarios y controles de la interfaz =====
+  function load(id) {
+      nodes = [];
+      links.clear();
+      fx = [];
+      sel = null;
+      cam = { x: 0, y: 0, k: 1 };
+      SC[id].t.forEach(([c, t], i) => {
+          const a = i / SC[id].t.length * 6.283 + Math.random() * .5, r = 110 + Math.random() * 170;
+          const n = add(c, t, Math.cos(a) * r, Math.sin(a) * r, .5 + Math.random() * .4);
+          n.keep = true;
+      });
+      $('#scSel').value = id;
+      renderDet();
+  }
+  function launch() {
+      const ta = $('#txt'), t = ta.value.trim();
+      if (!t) {
+          ta.focus();
+          return;
+      }
+      const a = Math.random() * 6.283, R = Math.max(W, H) / cam.k * .55;
+      const n = add(pickCat, t, Math.cos(a) * R, Math.sin(a) * R, .95, -Math.cos(a) * 2.4 - Math.sin(a) * .8, -Math.sin(a) * 2.4 + Math.cos(a) * .8);
+      ta.value = '';
+      sel = n;
+      renderDet();
+  }
+  let pickCat = 'vis';
+  for (const id in SC) {
+      $('#scSel').add(new Option(SC[id].n, id));
+      const b = document.createElement('button');
+      b.textContent = SC[id].n;
+      b.onclick = () => load(id);
+      $('#scBtns').append(b);
+  }
+  $('#scSel').onchange = e => load(e.target.value);
+  KEYS.forEach(k => {
+      const c = CATS[k], mk = () => { const b = document.createElement('button'); b.className = 'chip'; b.innerHTML = '<i style="background:' + c.c + '"></i>' + c.n; return b; };
+      const f = mk();
+      f.setAttribute('aria-pressed', 'true');
+      f.onclick = () => { on.has(k) ? on.delete(k) : on.add(k); f.setAttribute('aria-pressed', on.has(k)); };
+      $('#filters').append(f);
+      const p = mk();
+      p.setAttribute('aria-pressed', k === pickCat);
+      p.dataset.k = k;
+      p.onclick = () => { pickCat = k; document.querySelectorAll('#catPick .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.k === k)); };
+      $('#catPick').append(p);
+  });
+  $('#filters').insertAdjacentHTML('beforeend', '<label>Intensidad mínima <input type="range" id="minI" min="0" max="0.8" step="0.05" value="0"></label><label><input type="checkbox" id="onlyL"> Solo conectados</label><button id="center">Centrar</button>');
+  $('#minI').oninput = e => minI = +e.target.value;
+  $('#onlyL').onchange = e => onlyLinked = e.target.checked;
+  $('#center').onclick = () => cam = { x: 0, y: 0, k: 1 };
+  function setMode(m) {
+      mode = m;
+      stage.classList.toggle('tens', m === 'tens');
+      $('#mFlow').setAttribute('aria-pressed', m === 'flow');
+      $('#mTens').setAttribute('aria-pressed', m === 'tens');
+  }
+  $('#help').onclick = () => $('#dlg').showModal();
+  $('#dlgX').onclick = () => $('#dlg').close();
+  $('#launch').onclick = launch;
+  $('#txt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      launch();
+  } });
+  // ===== Guía "Encuentra tu técnica" (test de 6 preguntas) =====
+  const DESC = {
+      vis: 'Esquemas, mapas conceptuales, diagramas, imágenes, colores y líneas del tiempo ayudan a organizar la información y a ver las relaciones entre conceptos.',
+      aud: 'Escuchar explicaciones, conversar sobre un tema, formular preguntas y explicar en voz alta lo que entendiste.',
+      kin: 'Aprender con la práctica, el movimiento o la manipulación de materiales: ejercicios, demostraciones, modelos y actividades concretas.',
+      todos: 'Técnica que sirve para cualquier preferencia de aprendizaje.'
+  };
+  const TIP = {
+      'Código de colores': 'Asigna un color específico para conceptos clave, ejemplos, fechas e ideas secundarias.',
+      'Flashcards visuales': 'Tarjetas de memoria con iconos, diagramas sencillos o dibujos para relacionar conceptos.',
+      'Entorno de estudio limpio': 'Mantén el espacio de trabajo ordenado y sin elementos que distraigan.',
+      'Técnica Feynman en voz alta': 'Explica el tema de forma sencilla y en voz alta, como si se lo enseñaras a alguien más.',
+      'Grabar resúmenes propios': 'Graba tus resúmenes o notas de voz y escúchalos mientras te trasladas o haces actividades de rutina.',
+      'Música instrumental o ruido blanco': 'Pistas sin letra o ruido blanco para bloquear distracciones sin interferir con el procesamiento verbal.',
+      'Pomodoro con pausas activas': 'Estudia en bloques de 25 minutos y usa los 5 de descanso para ponerte de pie, caminar o estirarte.',
+      'Pizarras y papelógrafos': 'Escribe fórmulas, esquemas y conceptos en pizarras grandes para moverte e interactuar con la información.',
+      'Simulación y casos prácticos': 'Crea juegos de rol o resuelve problemas con ejemplos reales del procedimiento que estás estudiando.',
+      'Recuperación activa': 'Cierra tus apuntes e intenta recordar y escribir la información de memoria antes de volver a consultarla.',
+      'Repetición espaciada': 'Programa repasos a intervalos regulares: al día siguiente, a los 3 días y a la semana.',
+      'Leer la información': 'Primer paso de la técnica combinada: leer, resumir con un esquema, explicar en voz alta y practicar con preguntas.'
+  };
+  const QS = [
+      ['Para estudiar un tema nuevo prefiero…', 'Ver un esquema o un diagrama', 'Escuchar una explicación', 'Probarlo con un ejercicio'],
+      ['Cuando recuerdo algo…', 'Lo veo en imágenes o colores', 'Recuerdo cómo me lo explicaron', 'Recuerdo lo que hice'],
+      ['En clase me ayuda más…', 'El pizarrón y las imágenes', 'La explicación y poder preguntar', 'Las prácticas y actividades'],
+      ['Para repasar suelo…', 'Hacer un resumen con colores o un mapa', 'Explicarlo en voz alta', 'Resolver problemas o ejercicios'],
+      ['Mientras estudio…', 'Me distrae el desorden', 'Me distrae el ruido', 'Me cuesta estar mucho rato sentado'],
+      ['Para entender un proceso prefiero…', 'Ver el diagrama de los pasos', 'Que me lo cuenten paso a paso', 'Hacerlo yo mismo']
+  ];
+  let fa = [], fi = 0, fTop = [];
+  const fq = $('#fq');
+  function showCats(l) {
+      on.clear();
+      l.forEach(k => on.add(k));
+      document.querySelectorAll('#filters .chip').forEach((b, i) => b.setAttribute('aria-pressed', on.has(KEYS[i])));
+  }
+  function fIntro() { fq.innerHTML = '<p class="muted">Responde 6 preguntas cortas y te mostramos qué técnicas del mapa probar primero.</p><div class="row"><button data-f="start">Empezar</button></div>'; }
+  function fAsk() {
+      if (fi >= QS.length)
+          return fRes();
+      const q = QS[fi];
+      fq.innerHTML = '<p class="muted">Pregunta ' + (fi + 1) + ' de ' + QS.length + '</p><p class="thought" style="font-size:17px">' + q[0] + '</p>' + ['vis', 'aud', 'kin'].map((k, i) => '<button class="opt" data-k="' + k + '">' + q[i + 1] + '</button>').join('');
+  }
+  function fRes() {
+      const c = { vis: 0, aud: 0, kin: 0 };
+      fa.forEach(k => c[k]++);
+      const mx = Math.max(c.vis, c.aud, c.kin);
+      fTop = ['vis', 'aud', 'kin'].filter(k => c[k] === mx);
+      const nm = fTop.map(k => CATS[k].n.toLowerCase()).join(' y ');
+      const techs = SC.todas.t.filter(t => fTop.includes(t[0]) || t[0] === 'todos');
+      showCats(fTop.concat('todos'));
+      fq.innerHTML = ['vis', 'aud', 'kin'].map(k => '<div class="meter"><span>' + CATS[k].n + '</span><span><b style="width:' + Math.round(c[k] / QS.length * 100) + '%;background:' + CATS[k].c + '"></b></span></div>').join('')
+          + '<p class="thought" style="font-size:17px">' + (fTop.length === 1 ? 'Tu tendencia principal es ' + nm + '.' : 'Tus respuestas se reparten entre ' + nm + '.') + '</p>'
+          + '<p class="muted">Es solo una guía: no es una etiqueta fija ni una prueba definitiva. Conviene combinar técnicas.</p>'
+          + '<p class="muted" style="margin-top:10px">Técnicas para probar:</p>'
+          + techs.map(t => '<button class="rel" data-t="' + esc(t[1]) + '">' + esc(t[1]) + '</button>').join('')
+          + '<div class="row"><button data-f="comb">Ver la técnica combinada</button><button data-f="all">Ver todas</button><button data-f="start">Repetir</button></div>';
+  }
+  function goTech(t) {
+      let n = nodes.find(n => n.text === t && !n.dead);
+      if (!n) {
+          load('todas');
+          showCats(fTop.concat('todos'));
+          n = nodes.find(n => n.text === t);
+      }
+      if (!n)
+          return;
+      sel = n;
+      n.e = Math.min(1, n.e + .3);
+      cam = { x: -n.x, y: -n.y, k: 1 };
+      renderDet();
+  }
+  fq.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b)
+          return;
+      if (b.dataset.k) {
+          fa.push(b.dataset.k);
+          fi++;
+          fAsk();
+      }
+      else if (b.dataset.t)
+          goTech(b.dataset.t);
+      else if (b.dataset.f === 'start') {
+          fa = [];
+          fi = 0;
+          fAsk();
+      }
+      else if (b.dataset.f === 'all')
+          showCats(KEYS);
+      else if (b.dataset.f === 'comb') {
+          load('combinada');
+          showCats(KEYS);
+      }
+  });
+  fIntro();
+  resize();
+  load('todas');
+  requestAnimationFrame(loop);
+</script>
+</body>
+</html>
